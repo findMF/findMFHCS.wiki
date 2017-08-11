@@ -17,3 +17,19 @@ _findMFHCS_ implements command line applications for q-TOF MS data processing: t
 
 Overall, _findMF_ can be used to convert raw MS data into either dense (images) or structured data representations such as peak-list or isotope features, facilitating image processing and targeted or exploratory analysis of LC-MS/MS DDA or DIA data.
 
+## METHODS
+
+The feature detection implemented in _findMF_ tool (Figure 1 top) consists of:
+
+### Data import and image generation
+
+The applications provided by _findMFHCS_ employ the file format agnostic _proteowizard_ API, which supports binary vendor formats. LC-MS/MS DIA datasets typically consist of 200k spectra sampled with 500k data points per spectrum, which represents a 1000-fold increase in the number of data points recorded, as compared with LCMS experiments performed a few years ago, rendering text-based raw data formats impractical.
+
+The width of peaks in TOF instruments changes with mass (m) and is approximated by FWHM = m/R, where FWHM is the full width at half maximum peak height and R, the instrument resolution. As the distance between sampling points changes slower (~√m), peaks at higher mass are sampled with more data points than those at lower mass. Appreciably, a constant number of sampling points per peak would simplify spectrum smoothing and peak detection. Therefore, we resample the raw data using a mass-dependent bin width. Given the value of m and R, together with the number of points with which the peaks are to be sampled, we can determine new sampling points. To determine, for the spectrum, the number of bins among which the input intensity values are to be allotted, the bin width in the input spectrum needs to be specified. This input bin width at mass, m can be determined by ∆m=√m/a, where a can be inferred from the input data.
+
+Modern MS instruments have a practical resolution of ~20k. If a peak apex is sampled with 3 to 5 points and there are ~3000 spectra per map, the generated image can be rather large (1.5 GByte). 
+
+## 2.2	Denoising and background removal
+
+Electronic and chemical noise resulting from ion count statistics is reduced by Gaussian smoothing of the 2D image. Chemical noise and detector ringing are removed by subtracting the background in the RT and m dimensions using morphological filters. The choice of algorithms is primarily guided by performance considerations. Chemical noise removal in the RT domain increases signal specificity and sensitivity as previously demonstrated [2]. The de-noised features are well-defined and their location and intensities can be reliably determined (Figure 1 Bottom).
+
