@@ -1,0 +1,19 @@
+## ABSTRACT
+
+**Motivation**: Liquid chromatography-mass spectrometry measurements record ion counts of molecules which are annotated with two dimensions: hydrophobicity and mass over charge ratio (m/z). _findMF _(find Molecular Features) software evaluates this data with image processing methods to recognize and remove noise and to detect isotope features with high sensitivity and accuracy.
+
+**Availability and Implementation**: _findMF_ is freely available as C++ source code from <https://github.com/findmf> under a BSD style license. Building on Linux is regularly tested on <https://travis-ci.org/findMF/findMFHCS>. All _findMF_ dependencies are freely available under either BSD or Apache style licenses.
+
+## INTRODUCTION
+
+Liquid chromatography (LC) connected online to mass spectrometry (MS) constitutes a system that separates molecules and records signals of their molecular ions with high resolution, based on two orthogonal properties: hydrophobicity represented by the chromatographic retention time (RT) domain and mass over charge (m/z) ratio. LC-MS/MS operated in data independent acquisition (DIA) mode cycles through the precursor-ion m/z range in segments of specified width, generating and recording fragment ion spectra of all precursor ions within the selected window, thus providing an additional MS dimension for ion separation [1]. DIA-LC-MS/MS allows recording millions of molecular features (MF) in a single experiment.
+
+Due to the two dimensional (2D) nature of LC-MS separation, image processing methods are well suited to scrutinize raw data files [2]. The _findMF_ software was developed to support various levels of data processing, specifically: i) resampling of profile mode spectra into images; ii) removal of electronic and chemical noise from spectra and images; iii) detection of peaks in spectra as well as of isotope features (2D peaks) in images.
+_findMF_ is geared toward quadrupole - time of flight (q-TOF) instruments operated in data dependent acquisition (DDA) and DIA mode, but could be extended to Fourier transform and trapping instruments.
+
+_findMF_ consists of two separate entities, _findMFBase_ and _findMFHCS_, which are built and tested separately. _findMFBase_ contains C++ statistic and signal processing functions, the interfaces of which are inspired by the corresponding GNU-R functions (i.e. filter, interpolate, diff, median, sd, kurtosis etc.). This simplifies porting of peak detection prototypes implemented in S (GNU-R) language to C++, while at the same time it assures collection _independence_ - known from C++ STL algorithms - by employing the iterator pattern. In addition, _findMF_ includes algorithms to resample spectra or to detect peak apices. To simplify the use of _findMFBase_ by other projects, we implemented it as a header only library, and the only non-standard dependencies are the boost-C++ libraries (www.boost.org).
+
+_findMFHCS_ implements command line applications for q-TOF MS data processing: the _qtofpeakpicker_ detects peaks in single spectrum; conv2Image generates, pre-processes images and stores them as TIFF; _filterSingleMap_ denoises and removes background from LCMS maps; _findMF_ detects isotope features and stores them in a configuration-free relational database (SQLite), which greatly simplifies data exchange and downstream data analysis. _findMFHCS_ depends on _proteowizard_ [4] to access raw profile data; _findMFBase_ to resample the spectra; VIGRA (<http://ukoethe.github.io/vigra/>) to process and analyze images, and Qt to provide visualization and connectivity with SQLite.
+
+Overall, _findMF_ can be used to convert raw MS data into either dense (images) or structured data representations such as peak-list or isotope features, facilitating image processing and targeted or exploratory analysis of LC-MS/MS DDA or DIA data.
+
